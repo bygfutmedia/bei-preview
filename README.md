@@ -50,22 +50,18 @@ Editorial, art-directed front-end for a directory of Black owned businesses.
 
 ---
 
-## 3. Deploying to WordPress + Elementor
+## 3. Deploying to WordPress
 
-> **Important:** the connected installation is an unrelated demo (`waltondoggrooming.co.uk/waltondemo`). Nothing in this project modifies it. Deploy to a clean WordPress install with Elementor + Elementor Pro.
+> **Important:** the Walton Dog Grooming demo install is unrelated and must not be modified. The BEI build is a native WordPress theme — no Elementor.
 
-### Option A — recommended: plugin + Elementor pages
+### Current deployment (staging)
 
-1. Copy `wp/bei-design-system/` to `wp-content/plugins/bei-design-system/`.
-2. Copy this project's `assets/` folder into that plugin folder, so you have:
-   - `wp-content/plugins/bei-design-system/assets/css/bei.css`
-   - `wp-content/plugins/bei-design-system/assets/js/bei.js`
-   - `wp-content/plugins/bei-design-system/assets/img/…`
-3. Activate **BEI Editorial Design System** in WordPress.
-4. In Elementor → Site Settings → Page Layout, choose **Elementor Canvas** for the BEI pages (no theme header/footer/title).
-5. Create pages with the slugs below. In each page, add a **Custom HTML** widget containing `[bei_header]`, build the body with Elementor widgets (or paste the corresponding `<main>` markup from the HTML files into a Custom HTML widget for exact fidelity), then add `[bei_footer]`.
-6. Set the front page to `Home` under Settings → Reading.
-7. Create a menu matching the source navigation (Home, About BEI, Membership, Business Directory → Search Businesses, Events, Trade Catalogue, Contact, Login / Register, Get Started).
+- Theme: `wp/bei-theme/` (folder name `bei`), installed at `wp-content/themes/bei` on `demobei` and activated.
+- Package: run `powershell -File wp/package-theme.ps1` to build `wp/bei-theme.zip`. The script writes forward-slash ZIP entry names so extraction on Linux creates real folders.
+- Content: activate the theme, then open WP Admin once (or call `bei_run_import()`) to run the first-import routine in `wp/bei-theme/inc/import-content.php`. It creates the pages, journal post, four menus, directory/event/catalogue/testimonial seed content, sets the front/blog pages and flushes rewrite rules once per `BEI_VERSION`.
+- Editors change page markup in the Gutenberg HTML block; functional screens use page templates under `wp/bei-theme/page-templates/`.
+- Settings: **Appearance → BEI Settings** holds contact details, social links, directory page size, verification switch, SMTP, Stripe and PayPal credentials. Payments are disabled until Stripe/PayPal keys are added.
+- Email: the theme sends through `wp_mail()` with optional SMTP configured in BEI Settings. Staging holds emails by design; production needs working mail or SMTP credentials.
 
 ### Option B — static hosting
 
