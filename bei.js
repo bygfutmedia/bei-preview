@@ -10,6 +10,22 @@
   root.classList.add('js');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* WordPress bridge — defined by the BEI theme. Falls back to the static demo. */
+  var WP = window.BEI_WP || null;
+  var R = {
+    home: 'index.html', about: 'about.html', membership: 'membership.html',
+    directory: 'all-businesses.html', search: 'search-businesses.html',
+    events: 'events.html', catalogue: 'trade-catalogue.html', contact: 'contact.html',
+    signin: 'sign-in.html', login: 'sign-in.html#pane-login', register: 'sign-in.html#pane-register',
+    faqs: 'faqs.html', blog: 'blog.html', dashboard: 'dashboard.html',
+    addBusiness: 'add-business.html', checkout: 'checkout.html',
+    categories: 'all-categories.html', locations: 'all-locations.html',
+    terms: 'terms-and-conditions.html', privacy: 'privacy-policy.html',
+    cookie: 'cookie-policy.html', accessibility: 'accessibility.html'
+  };
+  if (WP && WP.routes) { Object.keys(WP.routes).forEach(function (k) { if (WP.routes[k]) R[k] = WP.routes[k]; }); }
+  var LOGGED_IN = !!(WP && WP.isLoggedIn);
+
   var SRC = 'https://www.black-entrepreneurs-international.com/wp-content/uploads/';
   var IMG = {
     event: SRC + '2025/06/BEI-October-2024-Event-Admin-Member-Caroline-and-Nicola.jpg',
@@ -22,14 +38,14 @@
     bakery: SRC + '2025/06/100.p-William-Herman-Ltd-Sunrise-Bakery.jpg'
   };
 
-  var NAV = [
-    { label: 'Home', href: 'index.html', key: 'home', img: IMG.event, meta: 'The directory' },
-    { label: 'About BEI', href: 'about.html', key: 'about', img: IMG.exhibit, meta: 'Who we are' },
-    { label: 'Membership', href: 'membership.html', key: 'membership', img: IMG.showroom, meta: 'Join the collective' },
-    { label: 'Business Directory', href: 'all-businesses.html', key: 'directory', img: IMG.grocery, meta: 'Find a business' },
-    { label: 'Events', href: 'events.html', key: 'events', img: IMG.bbbs, meta: 'Meet in person' },
-    { label: 'Trade Catalogue', href: 'trade-catalogue.html', key: 'catalogue', img: IMG.catalogue, meta: 'BEI Amplifier' },
-    { label: 'Contact', href: 'contact.html', key: 'contact', img: IMG.freight, meta: 'Get in touch' }
+  var NAV = (WP && WP.nav && WP.nav.length) ? WP.nav : [
+    { label: 'Home', href: R.home, key: 'home', img: IMG.event, meta: 'The directory' },
+    { label: 'About BEI', href: R.about, key: 'about', img: IMG.exhibit, meta: 'Who we are' },
+    { label: 'Membership', href: R.membership, key: 'membership', img: IMG.showroom, meta: 'Join the collective' },
+    { label: 'Business Directory', href: R.directory, key: 'directory', img: IMG.grocery, meta: 'Find a business' },
+    { label: 'Events', href: R.events, key: 'events', img: IMG.bbbs, meta: 'Meet in person' },
+    { label: 'Trade Catalogue', href: R.catalogue, key: 'catalogue', img: IMG.catalogue, meta: 'BEI Amplifier' },
+    { label: 'Contact', href: R.contact, key: 'contact', img: IMG.freight, meta: 'Get in touch' }
   ];
 
   var page = document.body.getAttribute('data-page') || '';
@@ -47,7 +63,7 @@
       var link = '<a class="nav__link' + current + '" href="' + n.href + '" data-preview="' + n.img + '" data-meta="' + n.meta + '">' + n.label + '</a>';
       if (n.key === 'directory') {
         return '<div class="nav__item">' + link + '<span class="nav__caret">&#9662;</span>' +
-          '<div class="nav__dropdown"><a href="search-businesses.html">Search Businesses</a></div></div>';
+          '<div class="nav__dropdown"><a href="' + R.search + '">Search Businesses</a></div></div>';
       }
       return '<div class="nav__item">' + link + '</div>';
     }).join('');
@@ -55,26 +71,28 @@
 
   function buildHeader() {
     var host = document.getElementById('bei-header');
-    if (!host) return;
+    if (!host || host.querySelector('.masthead')) return;
+    var accountHref = LOGGED_IN ? R.dashboard : R.signin;
+    var accountLabel = LOGGED_IN ? ((WP && WP.userName) ? WP.userName : 'My account') : 'Login or register';
+    var accountMenu = LOGGED_IN
+      ? '<a href="' + R.dashboard + '">Dashboard</a><a href="' + ((WP && WP.logoutUrl) || 'sign-in.html') + '">Log out</a>'
+      : '<a href="' + R.login + '">Login</a><a href="' + R.register + '">Register</a>';
     host.innerHTML =
       '<a class="skip-link" href="#content">Skip to content</a>' +
       '<header class="masthead" id="masthead">' +
-        '<a class="brand" href="index.html" aria-label="Black Entrepreneurs International — home">' +
-          '<img class="brand__logo" src="assets/img/bei-logo-bk-bg.webp" alt="Black Entrepreneurs International logo">' +
+        '<a class="brand" href="' + R.home + '" aria-label="Black Entrepreneurs International — home">' +
+          '<img class="brand__logo" src="' + ((WP && WP.logo) || 'assets/img/bei-logo-bk-bg.webp') + '" alt="Black Entrepreneurs International logo">' +
           '<span class="brand__full">Black Entrepreneurs<br>International</span>' +
         '</a>' +
         '<nav class="nav" id="nav" aria-label="Primary">' + navLinks() + '</nav>' +
         '<div class="masthead__end">' +
           '<div class="login-wrap">' +
-            '<a class="login-icon" href="sign-in.html" aria-label="Login or register">' +
+            '<a class="login-icon" href="' + accountHref + '" aria-label="' + accountLabel + '">' +
               '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>' +
             '</a>' +
-            '<div class="login-dropdown">' +
-              '<a href="sign-in.html#pane-login">Login</a>' +
-              '<a href="sign-in.html#pane-register">Register</a>' +
-            '</div>' +
+            '<div class="login-dropdown">' + accountMenu + '</div>' +
           '</div>' +
-          '<a class="cta-inline" href="membership.html">Get Started <span>&rarr;</span></a>' +
+          '<a class="cta-inline" href="' + (LOGGED_IN ? R.dashboard : R.membership) + '">' + (LOGGED_IN ? 'Dashboard' : 'Get Started') + ' <span>&rarr;</span></a>' +
           '<button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>' +
         '</div>' +
       '</header>' +
@@ -82,19 +100,51 @@
         NAV.map(function (n, i) {
           var main = '<a class="drawer__link" href="' + n.href + '"><i>0' + (i + 1) + '</i>' + n.label + '</a>';
           if (n.key === 'directory') {
-            main += '<a class="drawer__link drawer__link--child" href="search-businesses.html">Search Businesses</a>';
+            main += '<a class="drawer__link drawer__link--child" href="' + R.search + '">Search Businesses</a>';
           }
           return main;
         }).join('') +
-        '<a class="drawer__link" href="sign-in.html"><i>08</i>Login / Register</a>' +
+        (LOGGED_IN
+          ? '<a class="drawer__link" href="' + R.dashboard + '"><i>08</i>Dashboard</a><a class="drawer__link" href="' + ((WP && WP.logoutUrl) || R.signin) + '"><i>09</i>Log out</a>'
+          : '<a class="drawer__link" href="' + R.signin + '"><i>08</i>Login / Register</a>') +
         '<div class="drawer__foot">Black Entrepreneurs International &nbsp;·&nbsp; Building Black Owned Businesses</div>' +
       '</div>';
   }
 
   function buildFooter() {
     var host = document.getElementById('bei-footer');
-    if (!host) return;
+    if (!host || host.querySelector('.footer')) return;
     var year = new Date().getFullYear();
+    var C = (WP && WP.contact) || {};
+    var S = (WP && WP.social) || {};
+    var email = C.email || 'letstalk@black-entrepreneurs-international.com';
+    var address = C.address || 'C K R House, 70 East Hill, Dartford, England, DA1 1RZ';
+    var phone = C.phone || '[PHONE]';
+    var facebook = S.facebook || 'https://www.facebook.com/blackentrepreneursinternational/';
+    var instagram = S.instagram || 'https://www.instagram.com/blackentrepreneursintlbei/?hl=en-gb';
+    var F = (WP && WP.footer) || null;
+    function links(list) {
+      return list.map(function (i) { return '<li><a href="' + i.url + '">' + i.title + '</a></li>'; }).join('');
+    }
+    var navLinksHtml = F && F.navigate ? links(F.navigate) :
+      '<li><a href="' + R.home + '">Home</a></li>' +
+      '<li><a href="' + R.about + '">About BEI</a></li>' +
+      '<li><a href="' + R.membership + '">Membership</a></li>' +
+      '<li><a href="' + R.directory + '">Business Directory</a></li>' +
+      '<li><a href="' + R.events + '">Events</a></li>' +
+      '<li><a href="' + R.catalogue + '">Trade Catalogue</a></li>' +
+      '<li><a href="' + R.contact + '">Contact</a></li>';
+    var platformLinksHtml = F && F.platform ? links(F.platform) :
+      '<li><a href="' + R.search + '">Search Businesses</a></li>' +
+      '<li><a href="' + R.signin + '">Login / Register</a></li>' +
+      '<li><a href="' + R.faqs + '">FAQs</a></li>' +
+      '<li><a href="' + R.addBusiness + '">Add your business</a></li>' +
+      '<li><a href="' + R.blog + '">Journal</a></li>';
+    var legalLinksHtml = F && F.legal ? links(F.legal) :
+      '<li><a href="' + R.privacy + '">Privacy Policy</a></li>' +
+      '<li><a href="' + R.terms + '">Terms and Conditions</a></li>' +
+      '<li><a href="' + R.cookie + '">Cookie Policy</a></li>' +
+      '<li><a href="' + R.accessibility + '">Accessibility</a></li>';
     host.innerHTML =
       '<footer class="footer">' +
         '<div class="footer__aurora" aria-hidden="true"></div>' +
@@ -109,45 +159,27 @@
             '<p class="footer__statement">Join a network that turns<br class="desktop-break"><span class="nowrap"><em>connection</em> into commerce.</span></p>' +
           '</div>' +
           '<div class="footer__contact">' +
-            '<div>letstalk@black-entrepreneurs-international.com</div>' +
-            '<div>C K R House, 70 East Hill, Dartford, England, DA1 1RZ</div>' +
-            '<div><span class="ph">[PHONE]</span></div>' +
+            '<div><a href="mailto:' + email + '">' + email + '</a></div>' +
+            '<div>' + address + '</div>' +
+            '<div><span class="ph">' + phone + '</span></div>' +
           '</div>' +
         '</div>' +
         '<div class="footer__grid">' +
           '<div class="footer__col">' +
-            '<h4>Navigate</h4><ul>' +
-            '<li><a href="index.html">Home</a></li>' +
-            '<li><a href="about.html">About BEI</a></li>' +
-            '<li><a href="membership.html">Membership</a></li>' +
-            '<li><a href="all-businesses.html">Business Directory</a></li>' +
-            '<li><a href="events.html">Events</a></li>' +
-            '<li><a href="trade-catalogue.html">Trade Catalogue</a></li>' +
-            '<li><a href="contact.html">Contact</a></li>' +
-            '</ul>' +
+            '<h4>Navigate</h4><ul>' + navLinksHtml + '</ul>' +
           '</div>' +
           '<div class="footer__col">' +
-            '<h4>The platform</h4><ul>' +
-            '<li><a href="search-businesses.html">Search Businesses</a></li>' +
-            '<li><a href="sign-in.html">Login / Register</a></li>' +
-            '<li><a href="faqs.html">FAQs</a></li>' +
-            '<li><a href="add-business.html">Add your business</a></li>' +
-            '<li><a href="blog.html">Journal</a></li>' +
-            '</ul>' +
+            '<h4>The platform</h4><ul>' + platformLinksHtml + '</ul>' +
           '</div>' +
           '<div class="footer__col">' +
             '<h4>Follow</h4>' +
             '<div class="footer__social">' +
-              '<a href="https://www.facebook.com/blackentrepreneursinternational/" target="_blank" rel="noopener">Facebook</a>' +
-              '<a href="https://www.instagram.com/blackentrepreneursintlbei/?hl=en-gb" target="_blank" rel="noopener">Instagram</a>' +
+              '<a href="' + facebook + '" target="_blank" rel="noopener">Facebook</a>' +
+              '<a href="' + instagram + '" target="_blank" rel="noopener">Instagram</a>' +
             '</div>' +
           '</div>' +
           '<div class="footer__col">' +
-            '<h4>Legal</h4><ul>' +
-            '<li><a href="privacy-policy.html">Privacy Policy</a></li>' +
-            '<li><a href="terms-and-conditions.html">Terms and Conditions</a></li>' +
-            '<li><a href="disclaimer.html">Disclaimer</a></li>' +
-            '</ul>' +
+            '<h4>Legal</h4><ul>' + legalLinksHtml + '</ul>' +
             '<p style="font-size:.74rem;line-height:1.7;color:var(--muted);margin-top:18px">By joining the BEI Business Directory, you gain global exposure, forge valuable connections, and unlock sustainable growth opportunities.</p>' +
           '</div>' +
         '</div>' +
@@ -521,13 +553,13 @@
 
   /* ---------- Auth-aware CTA + back links -------------------------------- */
   document.querySelectorAll('[data-auth-cta]').forEach(function (link) {
-    link.href = window.localStorage.getItem('bei_signed_in') === 'true' ? 'dashboard.html' : 'membership.html';
+    link.href = LOGGED_IN ? R.dashboard : R.membership;
   });
   document.querySelectorAll('[data-back]').forEach(function (link) {
     link.addEventListener('click', function (e) {
       e.preventDefault();
       if (window.history.length > 1) window.history.back();
-      else window.location.href = 'all-businesses.html';
+      else window.location.href = R.directory;
     });
   });
 

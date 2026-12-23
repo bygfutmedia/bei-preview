@@ -1594,6 +1594,12 @@ p, li, .faq__body, .lede, .prose p, .plan-card__desc, .article-body p,
   .journal > .article:nth-child(n+7) { display: none; }
 }
 
+/* Tablet drawer: match mobile menu scale */
+@media (min-width: 761px) and (max-width: 1024px) {
+  .drawer__link { font-size: 25px !important; }
+  .drawer__link--child { font-size: 17.6px !important; }
+}
+
 /* Mobile hero: photo first (top right), then heading and body copy */
 @media (max-width: 760px) {
   .hero { display: flex; flex-direction: column; min-height: auto; padding: calc(var(--nav-h) + 18px) var(--pad) 60px; }
@@ -1607,6 +1613,15 @@ p, li, .faq__body, .lede, .prose p, .plan-card__desc, .article-body p,
 
 /* Article headings — tighter */
 .article-body h2 { margin-top: 25px !important; line-height: 1.1 !important; }
+
+/* Sign-in page: hide account icon and give the visual copy room on mobile */
+body[data-page="auth"] .login-wrap { display: none; }
+@media (max-width: 760px) {
+  .auth__visual { min-height: 360px !important; padding-top: 0; }
+  .auth__visual-copy { position: absolute; left: var(--pad); right: var(--pad); bottom: 22px; padding: 0; }
+  .auth__visual-copy h2 { font-size: 30px !important; line-height: 1.1 !important; }
+  .auth__visual-copy p { font-size: 14px; margin-top: 10px; }
+}
 
 
 /* Dynamic directory results */
